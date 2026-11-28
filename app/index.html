@@ -63,18 +63,32 @@
   </main>
   <script>
     // Android: the button opens the Play Store app directly, only when tapped (in-app browsers like Instagram's often can't open play.google.com)
+    // Ads (2026-11-28): frasai.com/app?c=meta_de_ar - the campaign goes into Play's install referrer
+    // (utm_source=meta, utm_campaign=de_ar -> the app counts "install_from_meta_de_ar") and into the App Store
+    // link (ct=meta_de_ar); with ?c= the page goes on to the store by itself.
     (function () {
       var ua = navigator.userAgent;
-      // iPhone / iPad (iPadOS reports "Macintosh" but has a touch screen): show the App Store button first (no automatic redirect)
+      var m = /[?&]c=([a-z0-9_]{1,40})/.exec(location.search);
+      var c = m ? m[1] : '';
+      var src = c ? c.split('_')[0] : 'frasai.com';
+      var camp = c ? c.slice(src.length + 1) || 'all' : '';
+      var ref = 'utm_source=' + src + (c ? '&utm_campaign=' + camp : '&utm_medium=bio_link');
+      var web = 'https://play.google.com/store/apps/details?id=com.frasai.app&referrer=' + encodeURIComponent(ref);
+      document.getElementById('play').href = web;
+      var iosLink = 'https://apps.apple.com/app/frasai/id6824492518' + (c ? '?ct=' + c + '&mt=8' : '');
+      document.getElementById('ios').href = iosLink;
+      // iPhone / iPad (iPadOS reports "Macintosh" but has a touch screen): show the App Store button first
       if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) {
         var ios = document.getElementById('ios');
         ios.parentNode.insertBefore(ios, ios.parentNode.firstChild);
+        if (c) location.href = iosLink;
         return;
       }
       if (!/Android/i.test(ua)) return;
-      var web = document.getElementById('play').href;
-      var intent = 'intent://details?id=com.frasai.app&utm_source=frasai.com#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+      var intent = 'intent://details?id=com.frasai.app&referrer=' + encodeURIComponent(ref) +
+        '#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
       document.getElementById('play').href = intent;
+      if (c) location.href = intent;
     })();
   </script>
 </body>
