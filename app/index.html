@@ -62,21 +62,19 @@
     <footer><a href="/">Privacy &amp; Terms</a></footer>
   </main>
   <script>
-    // Android: open the Play Store app directly (in-app browsers like Instagram's often can't open play.google.com)
+    // Android: the button opens the Play Store app directly, only when tapped (in-app browsers like Instagram's often can't open play.google.com)
     (function () {
       var ua = navigator.userAgent;
-      // iPhone / iPad (iPadOS reports "Macintosh" but has a touch screen): go straight to the App Store
+      // iPhone / iPad (iPadOS reports "Macintosh" but has a touch screen): show the App Store button first (no automatic redirect)
       if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) {
         var ios = document.getElementById('ios');
         ios.parentNode.insertBefore(ios, ios.parentNode.firstChild);
-        setTimeout(function () { window.location.href = ios.href; }, 400);
         return;
       }
       if (!/Android/i.test(ua)) return;
       var web = document.getElementById('play').href;
       var intent = 'intent://details?id=com.frasai.app&utm_source=frasai.com#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
       document.getElementById('play').href = intent;
-      setTimeout(function () { window.location.href = intent; }, 400);
     })();
   </script>
 </body>
